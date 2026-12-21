@@ -40,14 +40,15 @@ function look(n){db.style=n;document.body.dataset.look=n;save();$('styles').inne
 const en=[['I','я','ты','мы'],['we','мы','они','вы'],['she','она','он','я'],['they','они','мы','вы'],['he','он','она','ты'],['apple','яблоко','груша','слива'],['book','книга','ручка','доска'],['fox','лиса','волк','сова'],['sun','солнце','луна','ветер'],['school','школа','дом','сад']];
 
 let db={custom:[],days:{},errors:[[],[],[]],voice:true},local=true;
-try{db=JSON.parse(localStorage.getItem('rostok-proto2'))||db}catch{local=false}
-function save(){try{localStorage.setItem('rostok-proto2',JSON.stringify(db))}catch{local=false}score()}
+let loadedState=null;
+try{loadedState=localStorage.getItem('rostok-proto2');db=JSON.parse(loadedState)||db}catch{local=false}
+function save(){try{const raw=JSON.stringify(db);if(localStorage.getItem('rostok-proto2')!==loadedState)throw Error('changed');localStorage.setItem('rostok-proto2',raw);loadedState=raw}catch{local=false}score()}
 function day(){return db.days[new Date().toDateString()]??=[[],[],[]]}
 const SIZE=12, bank=["посуда","рисунок","щавель","двадцать","корабль","город","пейзаж","сирень","быстро","ребята","февраль","впереди","Новый год","коньки","путешественник","обезьяна","интересный","направо","праздник","здравствуйте","вокруг","компьютер","вторник","костюм","свитер","яблоня","костёр","машина","восток","суббота","сахар","сорока","товарищ","осина","овёс","шестнадцать","правительство","кастрюля","животное","коллектив","телепередача","месяц","четыре","агроном","петрушка","родина","орех","пенал","капуста","воскресенье","тепловоз","пальто","мебель","желать","урожай","аккуратно","иней","чёрный","лопата","ракета","ромашка","пассажир","налево","рабочий","алфавит","трамвай","сверху","сверкать","сейчас","председатель","завод","рябина","снегирь","тетрадь","дежурный","октябрь","вдруг","портрет","пирог","топор","столица","сапоги","С Новым годом!","земляника","одежда","поэт","овца","победа","тарелка","сеялка","шоссе","шофёр","Россия","беседовать","декабрь","теперь","справа","яблоко","восемь","извините","слева","картофель","хлебороб","улица","работа","около","космонавт","огурец","железо","багаж","билет","берёза","солдат","картина","инженеры","одиннадцать","приветливо","лягушка","русский","январь","День 8 Марта","чувство","скоро","мороз","помидор","лисица","Москва","квартира","шёл","гореть","комната","лучше","солома","воробей","среда","горох","песок","электровоз","здесь","грамм","электричество","комбайн","металл","огород","хозяин","завтра","назад","спасибо","заря","человек","потом","ботинки","ветер","растение","Кремль","медленно","метро","пшеница","сегодня","ноябрь","автомобиль","овощи","вокзал","облако","погода","класс","народ","салют","лагерь","коллекция","расстояние","учитель","обед","экскурсия","отец","аллея","издалека","прощай","фамилия","однажды","библиотекарь","понедельник","прекрасный","сентябрь","девочка","Красная площадь","путешествие","берег","самолёт","метель","пассажирский","свобода","платок","командир","телефон","газета","морковь","двенадцать","заяц","С днём рождения!","ещё","молоко","инженер","пороша","богатство","электростанция","деревня","ужин","медведь","адрес","вместе","стакан","комбайнёр","собака","молоток","трактор","гвоздика","магазин","одуванчик","хорошо","беседа","пятница","вчера","корова","дорога","четверг","малина","День знаний","герой","День Победы","ученик","альбом","ворона","семена","карандаш","снизу","оборона","ягода","километр","аппетит","мальчик","весело","язык","килограмм","горизонт","жёлтый","здравствуй","кровать","петух","лестница","апрель","до свидания","везде","завтрак","библиотека","север","календарь","учительница","ученица","директор","вагон","хозяйство","каникулы"];
 function russian(s){let k=s.search(/[оеёиыяюэуа]/i);if(k<0)k=0;let spots={'заяц':2,'класс':4,'русский':3,'суббота':3,'берёза':1,'весело':3,'собака':1,'аллея':2,'килограмм':8,'праздник':4,'лестница':3,'яблоко':3,'вокзал':2,'хорошо':1,'чувство':2,'пассажир':3,'грамм':4,'шоссе':3,'быстро':5,'магазин':1};if(spots[s]!=null)k=spots[s];let a=s[k];return [s.slice(0,k)+'_'+s.slice(k+1),a,({с:'з',м:'н',д:'т',к:'г',т:'д',в:'ф',б:'п',л:'р',о:'а',а:'о',и:'е',е:'и',я:'е',ы:'и',у:'ю',ю:'у'})[a]||'а',s]}
 
 const total=()=>day().flat().length;
-function score(){$('score').innerHTML=star+total()*10;$('score').setAttribute('aria-label','Баллов сегодня '+total()*10)}
+function score(){let points=total()*10+pastPoints(0,'all',new Date())+pastPoints(1,'all',new Date());$('score').innerHTML=star+points;$('score').setAttribute('aria-label','Баллов сегодня '+points)}
 function page(n,html){
 silence();stopBlitz();score();document.body.dataset.look=db.style;$('styles').innerHTML=styleBar();
 document.querySelector('nav').innerHTML=['Занятия','Прогресс','Взрослым'].map((s,i)=>`<button ${i===n?'class="on" aria-current="page"':''} onclick="${['home','stats','adult'][i]}()">${ic(i)}${s}</button>`).join('');
@@ -111,7 +112,7 @@ function lists(){
 panel(0,'Английский',`<div class="row wrap"><h3>Мои списки</h3>${btn('＋ Создать список','edit()','mint')}</div><small>Отметь один или несколько списков. Слова можно взять из любого упражнения.</small>
 ${db.lists.map((l,i)=>`<div class="pick"><input aria-label="Выбрать список ${esc(l.name)}" id="l${i}" type="checkbox" ${db.selected.includes(i)?'checked':''} onchange="selectList(${i},this.checked)"><label style="flex:1;min-width:0;overflow-wrap:anywhere;cursor:pointer" for="l${i}"><strong>${esc(l.name)}</strong><br><small>${l.pairs.length} слов · ${esc(l.pairs.slice(0,3).map(p=>p[0]).join(', '))}${l.pairs.length>3?'…':''}</small></label>${btn('Изменить','edit('+i+')')}</div>`).join('')}
 <button class="primary" id="study" onclick="words()"></button><h2>Грамматика</h2>${grammar.map((g,i)=>btn(g[0]+ic(3),'gram('+i+')','c0')).join('')}`);count()}
-function selected(){return [...new Map(db.selected.flatMap(i=>db.lists[i].pairs).map(p=>[JSON.stringify(p.map(norm)),p])).values()]}
+function selected(){return [...new Map(db.selected.flatMap(i=>db.lists[i].pairs.map(p=>[...p,i])).map(p=>[db.lists[p[2]].sourceId?pairKey(db.lists[p[2]],p):JSON.stringify(p.slice(0,2).map(norm)),p])).values()]}
 function count(){let n=selected().length;$('study').disabled=!n;$('study').textContent=n?'К изучению · '+n:'Выбери список'}
 function selectList(i,v){db.selected=db.selected.filter(k=>k!==i);if(v)db.selected.push(i);save();count()}
 let draft;
@@ -201,7 +202,9 @@ function silence(){token++;if(player){player.pause();player=null}window.speechSy
 function playWord(en,slow=false){
 silence();const n=token;
 function voice(){if(n!==token)return;try{let u=new SpeechSynthesisUtterance(/^i$/i.test(en)?'eye':en);u.lang='en-GB';u.rate=slow?.5:.82;speechSynthesis.speak(u)}catch{if($('sound'))$('sound').textContent='Голос устройства недоступен'}}
-let url=db.sounds[norm(en)]?.au;
+const sound=db.sounds[norm(en)];
+if(sound?.verifyAudio){directPhonetics(en,sound.ipa).then(ph=>{if(ph.au&&sound===db.sounds[norm(en)]){sound.au=ph.au;delete sound.verifyAudio;save()}})}
+let url=sound?.au;
 if(!url||/^i$/i.test(en))return voice();
 try{let a=player=new Audio(url),done=false;let fallback=()=>{if(n===token&&!done){done=true;a.pause();voice()}};a.onerror=fallback;a.playbackRate=slow?.7:1;a.play().catch(fallback);setTimeout(()=>{if(!a.currentTime)fallback()},2400)}catch{voice()}}
 async function enrich(k){
@@ -233,9 +236,9 @@ let pairs=[],seen=new Set();for(let i=0;i<draft.n;i++){
 let a=$('a'+i).value.trim(),b=$('b'+i).value.trim();
 if(!/[a-z]/i.test(a)||!b){$('warn').textContent='Проверьте строку '+(i+1);$((!/[a-z]/i.test(a)?'a':'b')+i).focus();return}
 let k=JSON.stringify([norm(a),norm(b)]);if(!seen.has(k))pairs.push([a,b]);seen.add(k)}
-let j=draft.i<0?db.lists.length:draft.i;db.lists[j]={name:draft.name,pairs};db.selected=[j];save();lists()}
+let j=draft.i<0?db.lists.length:draft.i;db.lists[j]={...db.lists[j],name:draft.name,pairs};db.selected=[j];save();lists()}
 function words(){
-let all=selected(),pool=all.concat(en);let rows=all.map(([q,a])=>({q,a,key:JSON.stringify([q,a]),opts:[a,...shuffle([...new Set(pool.filter(p=>norm(p[0])!==norm(q)&&norm(p[1])!==norm(a)).map(p=>p[1]))]).slice(0,2)],full:q,help:db.selected.filter(k=>db.lists[k].pairs.some(p=>p[0]===q&&p[1]===a)).map(k=>db.lists[k].name).join(' · ')}));
+let all=selected(),pool=all.concat(en);let rows=all.map(([q,a,index])=>({q,a,key:pairKey(db.lists[index],[q,a]),opts:[a,...shuffle([...new Set(pool.filter(p=>norm(p[0])!==norm(q)&&norm(p[1])!==norm(a)).map(p=>p[1]))]).slice(0,2)],full:q,help:db.lists[index].name}));
 lesson(0,db.selected.map(k=>db.lists[k].name).join(' + '),rows,'words','lists()')}
 function gram(k){let [title,rule,choices,...examples]=grammar[k];lesson(0,title,examples.map(([q,a,help,extra])=>({q,a,help,key:title+q,opts:extra?[a,...extra.split('|')]:choices.split('|'),full:q.replace('___',a).replace(/^./,s=>s.toUpperCase())})),'grammar','lists()',rule)}
 
@@ -345,37 +348,39 @@ return `<div class="sheet"><h3>Что уже выучено</h3><div class="tabs
 <div class="heat"><span>${op?'÷':'×'}</span>${nums.map(b=>'<span>'+b+'</span>').join('')}${nums.map(a=>'<span>'+a+'</span>'+nums.map(b=>{let k=fact(a,b,op),x=db.skill[1][k],l=level(1,x);return `<button aria-label="${k}, уровень ${l}" class="s${x?l:'x'}" onclick="cell(${a},${b})">${l===3?'✓':x?l:''}</button>`}).join('')).join('')}</div><small>Пусто — без попыток · 0 — повторить · 1–2 — в работе · ✓ — выучено</small><p id="cell" aria-live="polite"></p></div>`}
 function cell(a,b){let k=fact(a,b,op),x=db.skill[1][k];$('cell').textContent=k+' = '+(op?b:a*b)+' · Верно '+(x?.r||0)+' · Ошибок '+(x?.w||0)}
 function chart(i,allow){
-let a=Array.from({length:14},(_,j)=>{let d=new Date();d.setDate(d.getDate()+j-13);return [d,10*(db.days[d.toDateString()]?.[i]||[]).filter(allow).length]});
+let a=Array.from({length:14},(_,j)=>{let d=new Date();d.setDate(d.getDate()+j-13);return [d,pastPoints(i,filter,d)+10*(db.days[d.toDateString()]?.[i]||[]).filter(allow).length]});
 let max=Math.max(10,...a.map(x=>x[1]));return `<div class="sheet"><h3>Баллы по дням</h3><small>Последние 14 дней · сегодня +${a.at(-1)[1]}</small><div class="bars">${a.map(([d,v])=>`<div title="${d.toLocaleDateString('ru-RU')} · ${v}"><b>${v||''}</b><i style="height:${v/max*105+2}px"></i>${d.getDate()}</div>`).join('')}</div></div>`}
 function stats(){
 if(filter.startsWith('ru')&&!db.russianLists[Number(filter.slice(2))])filter='all';
 if(filter.startsWith('l')&&subject===0&&!db.lists[Number(filter.slice(1))])filter='all';
 let i=subject,sk=db.skill[i],keys=new Map(),options=[['all','Все темы']];
 if(i===0){db.lists.forEach((l,j)=>options.push(['l'+j,l.name]));options.push(['g','Грамматика']);
-db.lists.forEach((l,j)=>{if(filter==='all'||filter==='l'+j)for(let [q,a] of l.pairs)keys.set(JSON.stringify([q,a]),q+' — '+a)});
+db.lists.forEach((l,j)=>{if(filter==='all'||filter==='l'+j)for(let [q,a] of l.pairs)keys.set(pairKey(l,[q,a]),q+' — '+a)});
 if(filter==='g'||filter==='all')for(let [title,,, ...rows] of grammar)for(let [q,a] of rows)keys.set(title+q,q.replace('___',a))}
 if(i===2){decks().forEach((l,j)=>{options.push(['card'+j,'Карточка '+(j+1)]);if(filter==='all'||filter==='card'+j)for(const w of l)keys.set(w,w)});options.push(['mine','Все мои слова']);db.russianLists.forEach((l,j)=>{options.push(['ru'+j,l.name]);if(filter==='ru'+j)for(let w of l.words)keys.set(w,w)});if(filter==='mine'||filter==='all')for(const w of db.custom)keys.set(w,w)}
 if(i===1){options.push(['m','Умножение'],['d','Деление'],['o','Устный счёт']);for(let o of [0,1])if(filter==='all'||filter===(o?'d':'m'))for(let a=1;a<=10;a++)for(let b=1;b<=10;b++)keys.set(fact(a,b,o),fact(a,b,o));if(['all','o'].includes(filter))for(let [k,x] of Object.entries(sk))if(x.type==='oral')keys.set(k,x.name)}
 const allow=k=>filter==='all'||keys.has(k);
-const pts=Object.values(db.days).reduce((s,d)=>s+d[i].filter(allow).length*10,0);
+const pts=pastPoints(i,filter)+Object.values(db.days).reduce((s,d)=>s+d[i].filter(allow).length*10,0);
 const rows=[...keys].map(([k,name])=>({name,x:sk[k],l:level(i,sk[k])})).sort((a,b)=>a.l-b.l||(b.x?.w||0)-(a.x?.w||0));
 let n=0,r=0;const logs=db.logs[i].map(l=>{let a=l.items.filter(t=>allow(t[0])),v=a.reduce((s,t)=>s+t[1],0);n+=a.length;r+=v;return {...l,v,n:a.length,p:a.reduce((s,t)=>s+t[2],0)}}).filter(l=>l.n);
+for(const l of oldLogs(i,filter)){n+=l.n;r+=l.v;logs.push(l)}
+logs.sort((a,b)=>a.t-b.t);
 const list=arr=>arr.map(({name,x,l})=>`<div class="line"><span>${esc(name)}</span><strong aria-label="${l} из 3">${'★'.repeat(l)+'☆'.repeat(3-l)}</strong><small>✓ ${x?.r||0}　× ${x?.w||0}</small></div>`).join('');
 let hard=Object.entries(sk).filter(([k,x])=>x.w&&allow(k)).map(([k,x])=>({name:x.name,x,l:level(i,x)})).sort((a,b)=>b.x.w-a.x.w).slice(0,8);
 let pending=Object.entries(db.review[i]).map(([k,e],j)=>allow(k)?btn('Повторить · '+esc(e.r.q),'review('+i+','+j+')'):'').join('');
 page(1,`<div class="report"><div class="row wrap"><h1>Прогресс</h1><select aria-label="Выбрать тему" onchange="filterBy(this.value)">${options.map(([k,t])=>`<option value="${k}" ${filter===k?'selected':''}>${esc(t)}</option>`).join('')}</select></div>
 <div class="tabs">${names.map((t,j)=>btn(t,'tab('+j+')',i===j?'active':'soft')).join('')}</div>
 <div class="metrics">${[[pts,'Баллов'],[rows.filter(x=>x.l===3).length+' / '+rows.length,'Выучено'],[n?Math.round(r/n*100)+'%':'—','Верных ответов']].map(([v,t])=>`<div class="sheet"><small>${t}</small><b>${v}</b></div>`).join('')}</div>
-<div class="row"><small>Цель на сегодня</small>${bar(Math.min(SIZE,day()[i].length),SIZE)}<small>${Math.min(SIZE,day()[i].length)} из 12</small></div><small>Точность по всем попыткам с момента обновления · ответов ${n}. За первое верное решение в день начисляется 10 баллов.</small>
+<div class="row"><small>Цель на сегодня</small>${bar(Math.min(SIZE,day()[i].length),SIZE)}<small>${Math.min(SIZE,day()[i].length)} из 12</small></div><small>Точность по сохранённым проверкам · ответов ${n}. За первое верное решение в день начисляется 10 баллов.</small>
 <div class="columns"><div class="col">${chart(i,allow)}
 <div class="sheet"><h3>Последние проверки</h3>${logs.slice(-8).reverse().map(l=>`<div class="line"><span>${esc(l.name)}<br><small>${esc(l.title)} · ${new Date(l.t).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small></span><b>${l.v}/${l.n}</b><small>+${l.p}</small></div>`).join('')||'<p>После первой проверки здесь появится результат.</p>'}</div>
 ${pending?'<div class="sheet stack"><h3>Повторить ошибки</h3>'+pending+'</div>':''}
 ${hard.length?'<div class="sheet"><h3>Чаще всего ошибки</h3>'+list(hard)+'</div>':''}</div>
 <div class="col">${i===1&&filter!=='o'?heat():''}
 ${i!==1||filter==='o'?`<div class="sheet"><h3>${i===1?'Устный счёт':filter==='g'?'Грамматика':'Освоение материала'}</h3><small>${i===1?'Уровень растёт за верные решения.':'Три звезды — выучено. Повторения через 1, 3 и 7 дней повышают уровень.'} ✓ верно · × ошибки</small><div class="scroll">${list(rows)||'Пока нет ответов'}</div></div>`:''}
-${i===1?'<div class="sheet"><h3>Личный рекорд · блиц</h3><b>'+Math.max(0,...logs.filter(l=>l.name==='Блиц').map(l=>l.v))+' верных за минуту</b></div>':''}
+${i===1?'<div class="sheet"><h3>Личный рекорд · блиц</h3><b>'+Math.max(filter==='all'?db.imported?.math.best||0:0,...logs.filter(l=>l.name==='Блиц').map(l=>l.v))+' верных за минуту</b></div>':''}
 ${btn('Перейти к занятиям','choose('+i+')','primary')}</div></div></div>`)}
-function adult(note=''){page(2,`<section class="panel stack"><h1>Взрослым</h1><p>Общий профиль на этом устройстве. За всё время выполнено заданий по дням · ${Object.values(db.days).reduce((n,d)=>n+d.flat().length,0)}</p>${names.map((n,i)=>`<div><b>${n}</b><p>Верно сегодня · ${day()[i].length}. Повторить · ${esc(db.errors[i].map(k=>db.review[i][k]?.r.q||k).join(', '))||'пока нечего'}</p></div>`).join('')}${btn("Английский · списки слов","lists()","c0")}${btn('Русский язык · списки слов','choose(2)','c2')}${back}</section>`)}
+function adult(note=''){page(2,`<section class="panel stack"><h1>Взрослым</h1>${btn(db.imported?'Итоги переноса':'Перенести данные из старых приложений','importScreen()','mint')}<p>Общий профиль на этом устройстве. За всё время выполнено заданий по дням · ${Object.values(db.days).reduce((n,d)=>n+d.flat().length,0)}</p>${names.map((n,i)=>`<div><b>${n}</b><p>Верно сегодня · ${day()[i].length}. Повторить · ${esc(db.errors[i].map(k=>db.review[i][k]?.r.q||k).join(', '))||'пока нечего'}</p></div>`).join('')}${btn("Английский · списки слов","lists()","c0")}${btn('Русский язык · списки слов','choose(2)','c2')}${back}</section>`)}
 function deleteButton(i,j){return btn('Удалить список','confirmList('+i+','+j+')','danger')}
 function confirmList(i,j){
  const l=(i?db.russianLists:db.lists)[j];if(!l)return;
@@ -394,5 +399,75 @@ function ruSave(j){
  if(bad){$('ruWarn').textContent='Проверьте написание: '+bad;return}
  db.russianLists[j<0?db.russianLists.length:j]={name,words};syncRussian();save();choose(2)}
 function ruLesson(j){const l=db.russianLists[j];lesson(2,l.name,russianRows(l.words),'ru','choose(2)',l.words.join(' · '))}
-home()
+const importedModes={listen:'На слух',spell:'Написание',pick_en:'Выбери слово',pick_ru:'Перевод',review:'Повторение',lesson:'Урок',build:'Собери слово',mix:'Смешанная проверка',input:'Введи число',tf:'Верно или нет?',blitz:'Блиц',choose:'Выбери ответ',missing:'Пропущенный множитель'};
+function dateStamp(d){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function pairKey(l,p){return l.sourceId?JSON.stringify([p[0],p[1],l.sourceId]):JSON.stringify(p)}
+function prevGroups(i,f){
+ const h=db.imported;if(!h)return [];
+ if(i===1)return f==='all'?[h.math]:[];
+ if(i!==0)return [];
+ return f==='all'?h.lists:h.lists.filter(l=>l.id===db.lists[Number(f.slice(1))]?.sourceId&&f.startsWith('l'));
+}
+function pastPoints(i,f,d){return prevGroups(i,f).reduce((n,g)=>n+(d?g.days[dateStamp(d)]||0:g.points),0)}
+function oldLogs(i,f){return prevGroups(i,f).flatMap(g=>g.sessions.map(s=>({t:s.t,title:g.title,name:importedModes[s.m]||s.m,v:s.r,n:s.n,p:s.p})))}
+function legacyWord(d){return d.lists.reduce((n,l)=>n+l.words.length,0)}
+function reportOld(d){return 'Английский · списков '+d.lists.length+', карточек '+legacyWord(d)+', баллов '+d.lists.reduce((s,l)=>s+l.points,0)+'. Математика · примеров '+d.math.facts.length+', баллов '+d.math.points+', рекорд '+d.math.best+'.'}
+function mergeOld(current,d){
+ if(current.imported)throw Error('already');
+ const next=JSON.parse(JSON.stringify(current)),check=v=>{if(!v)throw Error('format')},num=x=>Number.isSafeInteger(x)&&x>=0,str=x=>typeof x==='string'&&x.trim().length>0;
+ check(d.format==='rostok-transfer-1'&&Array.isArray(d.lists)&&d.lists.length>0&&Array.isArray(d.math.facts)&&num(d.math.best));
+ check(new Set(d.lists.map(l=>l.id)).size===d.lists.length);
+ for(const g of [...d.lists,d.math]){
+ check(str(g.id)&&str(g.title)&&num(g.points)&&Object.entries(g.days).every(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&num(v)));
+ check(g.sessions.every(s=>str(s.m)&&[s.t,s.n,s.p,s.r].every(num)&&s.r<=s.n))}
+ const simple=next.lists.length===1&&next.lists[0].name==='Пример · Упражнение 1'&&JSON.stringify(next.lists[0].pairs)===JSON.stringify(en.map(q=>q.slice(0,2)))&&!Object.keys(next.skill[0]).length&&!next.logs[0].length;
+ if(simple)next.lists=[];
+ const groups=d.lists.map(l=>{
+ let list={name:l.title,sourceId:l.id,pairs:[]};
+ for(const w of l.words){
+ check(str(w.en)&&str(w.ru)&&str(w.id)&&[w.r,w.w,w.b].every(num)&&w.b<=5&&typeof w.ipa==='string'&&typeof w.au==='string');
+ list.pairs.push([w.en,w.ru]);let k=pairKey(list,[w.en,w.ru]),name=w.en+' — '+w.ru;
+ if(w.seen){
+ const due=w.due?Date.parse(w.due+'T00:00:00'):0;check(Number.isFinite(due));
+ next.skill[0][k]={name,type:'words',r:w.r,w:w.w,b:w.b,due};
+ }
+ const a=norm(w.en);if(['__proto__','constructor','prototype'].includes(a))continue;
+ if(a==='i')next.sounds[a]={ipa:'[aɪ]',au:''};
+ else if(!next.sounds[a]?.ipa&&w.ipa)next.sounds[a]={ipa:w.ipa,au:'',verifyAudio:/^https:\/\/api\.dictionaryapi\.dev\/media\/pronunciations\/en\/[^/?#]+\.mp3$/i.test(w.au)};
+ }
+ return list});
+ next.lists=groups.concat(next.lists);next.selected=[0];
+ for(const item of d.math.facts){
+ const {a,b,op,r,w}=item;check([a,b].every(t=>num(t)&&t>0&&t<=10)&&['m','d'].includes(op)&&num(r)&&num(w));
+ const key=fact(a,b,op==='d'),old=next.skill[1][key];
+ next.skill[1][key]={name:key+' = '+(op==='d'?b:a*b),r:r+(old?.r||0),w:w+(old?.w||0),type:op==='d'?'div':'mul'};
+ }
+ if(!next.logs[1].length&&d.math.tables?.length&&d.math.tables.every(t=>num(t)&&t>=1&&t<=10))next.tables=d.math.tables;
+ next.imported=d;return next
+}
+window.addEventListener?.('hashchange',()=>{if(window.location.hash==='#import')importScreen()});
+function importScreen(){
+ if(db.imported)return panel(0,'Перенос завершён','<p>'+esc(reportOld(db.imported))+'</p>'+btn('Открыть списки','lists()','primary')+btn('Посмотреть прогресс','tab(0)'),'adult()','Взрослым');
+ panel(0,'Перенос данных','<p>Выберите файл Rostok-transfer.json. Данные останутся в этом браузере. Текущие занятия сохранятся.</p><input aria-label="Файл переноса" type="file" accept=".json,application/json" onchange="readTransfer(this)"><p id="receipt" role="status"></p><button class="primary" id="merge" hidden onclick="applyTransfer()">Перенести данные</button>','adult()','Взрослым')
+}
+let staged;
+async function readTransfer(input){
+ const receipt=$('receipt'),button=$('merge');button.hidden=true;staged=null;
+ const file=input.files[0];if(!file)return;
+ try{if(file.size>5000000)throw Error();const d=JSON.parse(await file.text());if(!input.isConnected||file!==input.files[0])return;
+ mergeOld(db,d);receipt.textContent=reportOld(d);staged=d;button.hidden=false}
+ catch{receipt.textContent='Не удалось прочитать файл. Выберите исходный Rostok-transfer.json.'}
+}
+function applyTransfer(){
+ if(!staged||db.imported)return;
+ try{
+ const key='rostok-proto2',before=localStorage.getItem(key);
+ if(before!==loadedState){$('receipt').textContent='В другой вкладке изменились данные. Обновите страницу и выберите файл ещё раз.';return}
+ const next=mergeOld(db,staged),raw=JSON.stringify(next);
+ localStorage.setItem('rostok-pre-import',before||JSON.stringify(db));
+ localStorage.setItem(key,raw);loadedState=raw;db=next;local=true;staged=null;location.hash='';importScreen()
+ }catch{$('receipt').textContent='Сохранение не удалось. Проверьте свободное место и доступ к хранилищу браузера.'}
+}
+
+if(window.location?.hash==='#import')importScreen();else home()
 </script></html>
