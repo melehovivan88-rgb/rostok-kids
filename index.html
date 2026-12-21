@@ -469,5 +469,27 @@ function applyTransfer(){
  }catch{$('receipt').textContent='Сохранение не удалось. Проверьте свободное место и доступ к хранилищу браузера.'}
 }
 
-if(window.location?.hash==='#import')importScreen();else home()
+function takeSnapshot(payload){
+ const key='rostok-proto2',before=localStorage.getItem(key);
+ if(db.imported)return;
+ if(before!==loadedState)throw Error('changed');
+ const next=mergeOld(db,payload),raw=JSON.stringify(next);
+ localStorage.setItem('rostok-pre-import',before||JSON.stringify(db));
+ localStorage.setItem(key,raw);loadedState=raw;db=next;local=true;
+}
+function receiveFromOwner(){
+ if(db.imported)return importScreen();
+ const sender=window.opener,origin='https://rostok-kids-study-7846.shadyessay2048.chatgpt.site';
+ panel(0,'Перенос данных','<p id="syncState">Ожидаем личную копию…</p>','home()','На главную');
+ const fail=()=>{if($('syncState'))$('syncState').textContent='Браузер заблокировал передачу. Списки доступны в личной версии «Ростка».'};
+ if(!sender)return fail();
+ const timer=setTimeout(fail,12000);
+ function receive(e){
+ if(e.origin!==origin||e.source!==sender||e.data?.type!=='rostok-transfer-1')return;
+ clearTimeout(timer);window.removeEventListener('message',receive);
+ try{takeSnapshot(e.data.transfer);history.replaceState(null,'',location.pathname);importScreen()}catch{fail()}
+ }
+ window.addEventListener('message',receive);sender.postMessage({type:'rostok-ready'},origin);
+}
+if(window.location?.hash==='#receive')receiveFromOwner();else if(window.location?.hash==='#import')importScreen();else home()
 </script></html>
